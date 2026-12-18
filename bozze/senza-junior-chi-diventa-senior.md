@@ -10,7 +10,7 @@ categoria: Marketing e AI
 
 Se l'intelligenza artificiale fa i compiti con cui un junior imparava il mestiere, il rischio non è solo assumere meno giovani oggi: è avere meno senior domani. L'esperienza non si trasmette con un manuale, si costruisce facendo lavoro imperfetto e facendoselo correggere. Le aziende che tolgono quel lavoro devono progettare un altro modo per formare il giudizio, altrimenti stanno consumando un capitale che nessuno sta più ricostituendo.
 
-La domanda l'ha posta bene [NOME COGNOME] in un post su LinkedIn che in pochi giorni ha raccolto oltre 1.500 reazioni: *senza junior, chi diventa senior?* Merita di essere presa sul serio, con i dati e con un esempio concreto. Il mio è quello che conosco meglio: le campagne Meta.
+La domanda è rimbalzata su LinkedIn in questi giorni, in un post che ha raccolto oltre 1.500 reazioni: *senza junior, chi diventa senior?* Merita di essere presa sul serio, con i dati e con un esempio concreto. Il mio è quello che conosco meglio: le campagne Meta.
 
 ## Che cosa dicono davvero i dati sull'occupazione dei giovani?
 
