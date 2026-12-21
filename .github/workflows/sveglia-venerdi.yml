@@ -1,0 +1,30 @@
+# Sveglia del venerdì (21/12/2026): il piano gratuito di Render addormenta il servizio e il giro
+# interno delle 11 non parte (successo il 18/12). Ogni venerdì tra le 11 e le 13 ora italiana
+# questa azione sveglia Render e chiama /prepara. Se la newsletter di oggi è già pronta o inviata,
+# /prepara non fa nulla: niente doppioni. Segreto richiesto: RUN_TOKEN (lo stesso di Render).
+name: Sveglia newsletter del venerdì
+
+on:
+  schedule:
+    - cron: "5,35 9,10,11 * * 5"   # UTC: copre 11:05-13:35 italiane sia con l'ora solare sia con la legale
+  workflow_dispatch: {}
+
+jobs:
+  sveglia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Prepara la newsletter se serve
+        env:
+          RUN_TOKEN: ${{ secrets.RUN_TOKEN }}
+          BASE: https://newsletter-blog.onrender.com
+        run: |
+          ORA=$(TZ=Europe/Rome date +%H)
+          if [ "${{ github.event_name }}" = "schedule" ] && { [ "$ORA" -lt 11 ] || [ "$ORA" -gt 13 ]; }; then
+            echo "Ora italiana $ORA: fuori dalla finestra 11-13, niente da fare."; exit 0
+          fi
+          if [ -z "$RUN_TOKEN" ]; then echo "Manca il segreto RUN_TOKEN"; exit 1; fi
+          # sveglia (il primo avvio di Render può richiedere più di un minuto)
+          for i in 1 2 3; do curl -s -o /dev/null -w "healthz %{http_code}\n" --max-time 120 "$BASE/healthz" && break; sleep 10; done
+          # prepara: se l'edizione di oggi esiste già risponde "saltato" e non cambia nulla
+          curl -s --max-time 300 -w "\nHTTP %{http_code}\n" "$BASE/prepara?token=$RUN_TOKEN"

@@ -118,7 +118,7 @@ function testiDiRipiego(candidati) {
 export async function prepara({ forza = false } = {}) {
   const data = oggiRoma();
   const stato = await leggiStato();
-  if (!forza && stato.data === data && ["in-attesa-ok", "inviata", "invio-in-corso"].includes(stato.stato)) {
+  if (!forza && stato.data === data && ["in-attesa-ok", "inviata", "invio-in-corso", "saltata"].includes(stato.stato)) {
     return { saltato: true, motivo: `edizione ${data} già ${stato.stato}` };
   }
 
@@ -127,6 +127,8 @@ export async function prepara({ forza = false } = {}) {
   const inviati = new Set(stato.inviati || []);
   const candidati = tutti.filter((a) => a.imageUrl && !inviati.has(a.slug) && !a.categories.some((c) => ESCLUDI.test(c)));
   if (!candidati.length) {
+    // segna la settimana come saltata: la sveglia di GitHub richiama /prepara più volte e non deve ripetere l'avviso
+    await salvaStato({ ...stato, data, stato: "saltata" });
     await cliq("Ciao Claudio, questa settimana non ci sono articoli nuovi sul blog, quindi la newsletter salta. Charlie, l'assistente di Giò");
     return { saltato: true, motivo: "nessun articolo nuovo" };
   }
