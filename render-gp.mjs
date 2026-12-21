@@ -3,7 +3,7 @@
 // prepara():  articoli degli ultimi 7 giorni → testi (Claude API; se non disponibile, estratti WP) →
 //             HTML (template-gp: footer reale, box Telegram/Substack) → aggiorna il template fisso
 //             «Newsletter GP — in uscita (usata dal workflow)» + valori personalizzati oggetto/preheader →
-//             mail di prova a Claudio → messaggio nel canale Cliq #Newsletter GP con il link «Approva e invia».
+//             mail di prova a Claudio → messaggio nel canale Raven «marketing» (prima Cliq #Newsletter GP) con il link «Approva e invia».
 // invia():    (dopo il clic di Claudio) mette l'etichetta newsletter-gp-invio a tutti i contatti validi:
 //             il workflow GHL «Newsletter GP - invio settimanale (Render)» manda la mail e toglie l'etichetta.
 //
@@ -22,7 +22,6 @@ const TEMPLATE_TITOLO = "Newsletter GP — in uscita (usata dal workflow)";
 const TAG = "newsletter-gp-invio";
 const CLAUDIO = process.env.CLAUDIO_CONTACT_ID || "zr7pi22IYXEHjd0uKArT";
 const CV = { oggetto: "Newsletter GP oggetto", preheader: "Newsletter GP preheader", stato: "Newsletter GP stato" };
-const CLIQ_URL = "https://cliq.zoho.eu/company/20080180525/api/v2/channelsbyname/newslettergp/message";
 const BASE_URL = process.env.RENDER_EXTERNAL_URL || process.env.PUBLIC_URL || "https://newsletter-blog.onrender.com";
 const MODEL = process.env.CLAUDE_MODEL_GP || "claude-opus-5-5";
 const ESCLUDI = /fotografia/i;
@@ -50,13 +49,20 @@ export async function leggiStato() {
 }
 async function salvaStato(s) { await cvSet(CV.stato, JSON.stringify(s)); }
 
-// ---------- Cliq ----------
+// ---------- Raven (al posto di Cliq dal 21/12/2026, regola di Giò) ----------
+// I messaggi vanno nel canale Raven «marketing» di cfi.svolgo.ai (il canale #Newsletter GP su Raven non c'è),
+// a nome di Giò. Variabili Render: RAVEN_URL (facoltativa), RAVEN_API_KEY, RAVEN_API_SECRET, RAVEN_CANALE (facoltativa).
+// Senza chiave, o con CLIQ_SOLO_LOG / RAVEN_SOLO_LOG, scrive solo nel log. Il nome cliq() resta per non cambiare chi la chiama.
+const RAVEN_CANALE = process.env.RAVEN_CANALE || "raven-marketing---cfi---dpai---fba";
+const escHtml = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 export async function cliq(text) {
-  if (!process.env.CLIQ_ZAPIKEY || process.env.CLIQ_SOLO_LOG) { console.log("[cliq] (solo log):", text); return; }
-  const r = await fetch(`${CLIQ_URL}?zapikey=${encodeURIComponent(process.env.CLIQ_ZAPIKEY)}`, {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }),
-  });
-  if (r.status >= 300) console.error("[cliq] errore", r.status, (await r.text()).slice(0, 200));
+  const k = process.env.RAVEN_API_KEY, sec = process.env.RAVEN_API_SECRET;
+  if (!k || !sec || process.env.CLIQ_SOLO_LOG || process.env.RAVEN_SOLO_LOG) { console.log("[raven] (solo log):", text); return; }
+  const html = "<p>" + escHtml(text).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1">$1</a>').replace(/\n/g, "<br>") + "</p>";
+  const url = (process.env.RAVEN_URL || "https://cfi.svolgo.ai").replace(/\/$/, "") + "/api/method/raven.api.raven_message.send_message";
+  const r = await fetch(url, { method: "POST", headers: { Authorization: `token ${k}:${sec}`, "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ channel_id: RAVEN_CANALE, text: html, is_reply: 0 }) });
+  if (r.status >= 300) console.error("[raven] errore", r.status, (await r.text()).slice(0, 200));
 }
 
 // ---------- testi ----------
