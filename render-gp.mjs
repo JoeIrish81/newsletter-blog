@@ -3,7 +3,7 @@
 // prepara():  articoli degli ultimi 7 giorni → testi (Claude API; se non disponibile, estratti WP) →
 //             HTML (template-gp: footer reale, box Telegram/Substack) → aggiorna il template fisso
 //             «Newsletter GP — in uscita (usata dal workflow)» + valori personalizzati oggetto/preheader →
-//             mail di prova a Claudio → messaggio nel canale Raven «marketing» (prima Cliq #Newsletter GP) con il link «Approva e invia».
+//             mail di prova a Claudio → messaggio nel canale Raven «newsletter-gp» (prima Cliq #Newsletter GP) con il link «Approva e invia».
 // invia():    (dopo il clic di Claudio) mette l'etichetta newsletter-gp-invio a tutti i contatti validi:
 //             il workflow GHL «Newsletter GP - invio settimanale (Render)» manda la mail e toglie l'etichetta.
 //
@@ -50,10 +50,10 @@ export async function leggiStato() {
 async function salvaStato(s) { await cvSet(CV.stato, JSON.stringify(s)); }
 
 // ---------- Raven (al posto di Cliq dal 21/12/2026, regola di Giò) ----------
-// I messaggi vanno nel canale Raven «marketing» di cfi.svolgo.ai (il canale #Newsletter GP su Raven non c'è),
+// I messaggi vanno nel canale Raven «newsletter-gp» di cfi.svolgo.ai ( ricreato il 21/12/2026 come era #Newsletter GP su Cliq),
 // a nome di Giò. Variabili Render: RAVEN_URL (facoltativa), RAVEN_API_KEY, RAVEN_API_SECRET, RAVEN_CANALE (facoltativa).
 // Senza chiave, o con CLIQ_SOLO_LOG / RAVEN_SOLO_LOG, scrive solo nel log. Il nome cliq() resta per non cambiare chi la chiama.
-const RAVEN_CANALE = process.env.RAVEN_CANALE || "raven-marketing---cfi---dpai---fba";
+const RAVEN_CANALE = process.env.RAVEN_CANALE || "raven-newsletter-gp";
 const escHtml = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 export async function cliq(text) {
   const k = process.env.RAVEN_API_KEY, sec = process.env.RAVEN_API_SECRET;

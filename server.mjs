@@ -1,6 +1,6 @@
 // server.mjs — web service sempre acceso su Render (piano free).
 // Dal 23/11/2026 fa TUTTA la newsletter del venerdì di Giovanni Perilli (vedi render-gp.mjs):
-//   venerdì 11:00 Europe/Rome → prepara(): bozza nel template GHL + prova a Claudio + messaggio Raven nel canale marketing (prima Cliq #Newsletter GP)
+//   venerdì 11:00 Europe/Rome → prepara(): bozza nel template GHL + prova a Claudio + messaggio Raven nel canale newsletter-gp (prima Cliq #Newsletter GP)
 //   Claudio apre /approva?k=… e preme «Conferma invio» → invia(): etichetta a tutti i contatti → workflow GHL invia.
 // Se la lettura del blog fallisce (firewall SiteGround) riprova alle 11:30, 12:00, 13:00 e poi avvisa su Raven.
 // Il vecchio job «La settimana in digital» (newsletter.mjs --auto) resta solo come comando manuale.
